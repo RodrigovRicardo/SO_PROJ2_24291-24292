@@ -4,6 +4,7 @@
 #include <time.h>
 
 #define CHAVE 1000
+#define CHAVE_MEMORIA 2000
 
 typedef struct {
     int id;
@@ -18,5 +19,12 @@ typedef struct {
     char prato [100];
     time_t conclusao;
 } Mensagem;
+
+typedef struct {
+    int total;
+    double tempo_total_ms;
+    int mutex;
+    int fim;
+} Estatisticas;
 
 #endif

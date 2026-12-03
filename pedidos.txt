@@ -1,0 +1,10 @@
+1;bitoques;1500
+2;mixed_salad;300
+3;duck_rice;2200
+4;caldo_verde;800
+5;bacalhau_a_bras;1800
+6;francesinha;2000
+7;sopa_de_legumes;600
+8;arroz_de_pato;2200
+9;cozido_portugues;2400
+10;sardinhas_assadas;900
