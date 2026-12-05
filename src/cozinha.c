@@ -153,6 +153,10 @@ void *cozinheiro(void *ptr)
     Pedido pedido;
     Mensagem msg = {0};
 
+    struct timespec inicio_preparacao;
+    struct timespec fim_preparacao;
+    double tempo_real_ms;
+
     while (1) {
 
         pedido = retirar();
@@ -166,14 +170,37 @@ void *cozinheiro(void *ptr)
         registar("Fogao reservado", id, pedido.id);
         registar("Inicio da preparacao", id, pedido.id);
 
+        /* Medir o inicio da preparacao. */
+        if (clock_gettime(CLOCK_MONOTONIC,
+                          &inicio_preparacao) == -1) {
+
+            perror("Erro ao obter o inicio da preparacao");
+            exit(1);
+        }
+
         usleep(pedido.tempo_ms * 1000);
+
+        /* Medir o fim da preparacao. */
+        if (clock_gettime(CLOCK_MONOTONIC,
+                          &fim_preparacao) == -1) {
+
+            perror("Erro ao obter o fim da preparacao");
+            exit(1);
+        }
+
+        /* Converter a duracao para milissegundos. */
+        tempo_real_ms =
+            (fim_preparacao.tv_sec -
+             inicio_preparacao.tv_sec) * 1000.0 +
+            (fim_preparacao.tv_nsec -
+             inicio_preparacao.tv_nsec) / 1000000.0;
 
         registar("Fim da preparacao", id, pedido.id);
         registar("Fogao libertado", id, pedido.id);
 
         up(fogoes);
 
-        /* Preparar a mensagem para o painel. */
+        /* Enviar o prato pronto ao painel. */
         msg.mtype = 1;
         msg.fim = 0;
         msg.id = pedido.id;
@@ -187,19 +214,26 @@ void *cozinheiro(void *ptr)
             exit(1);
         }
 
-        /* Atualizar o contador com protecao do mutex. */
+        /* Atualizar o contador da cozinha. */
         down(mutex);
 
         total++;
 
         up(mutex);
 
+        /* Atualizar os dados na memoria partilhada. */
+        down(estatisticas->mutex);
+
+        estatisticas->total++;
+        estatisticas->tempo_total_ms += tempo_real_ms;
+
+        up(estatisticas->mutex);
+
         registar("Prato enviado para o painel", id, pedido.id);
     }
 
     return NULL;
 }
-
 
 int main(int argc, char *argv[])
 {

@@ -25,6 +25,7 @@ typedef struct {
     double tempo_total_ms;
     int mutex;
     int fim;
+    int terminou;
 } Estatisticas;
 
 #endif
